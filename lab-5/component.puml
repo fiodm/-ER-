@@ -1,0 +1,53 @@
+
+@startuml
+title UML Component Diagram — Інтернет-магазин
+
+skinparam componentStyle uml
+skinparam packageStyle rectangle
+
+package "Інтернет-магазин" {
+
+    component "UI" as UI
+    component "API / Backend" as API
+
+    package "Services" {
+        component "Order Service" as Order
+        component "Product Service" as Product
+        component "Payment Service" as Payment
+    }
+
+    component "Data Access" as DA
+    database "PostgreSQL" as DB
+
+    interface "IShopAPI" as IShopAPI
+    interface "IOrderService" as IOrder
+    interface "IProductService" as IProduct
+    interface "IPaymentService" as IPayment
+    interface "IDataAccess" as IData
+}
+
+cloud "External Payment Gateway" as Gateway
+interface "IPaymentGateway" as IPGateway
+
+UI --> IShopAPI
+IShopAPI -- API
+
+API --> IOrder
+API --> IProduct
+API --> IPayment
+
+IOrder -- Order
+IProduct -- Product
+IPayment -- Payment
+
+Order --> IData
+Product --> IData
+Payment --> IData
+
+IData -- DA
+DA --> DB
+
+Payment --> IPGateway
+IPGateway -- Gateway
+
+@enduml
