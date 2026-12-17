@@ -49,29 +49,44 @@ package "Інтернет-магазин" {
 cloud "External Payment Gateway" as Gateway
 interface "IPaymentGateway" as IPGateway
 
+' Provided interfaces
 API - IShopAPI
+API - ICallback
 Order - IOrder
 Product - IProduct
 Payment - IPayment
-API - ICallback
 Notification - INotification
 DA - IData
 Gateway - IPGateway
 
-UI ..> IShopAPI : HTTP
+' UI interaction
+UI ..> IShopAPI : HTTP requests
 
-API ..> IOrder
-API ..> IProduct
-API ..> IPayment
+' API uses business services
+API ..> IOrder : order operations
+API ..> IProduct : product operations
+API ..> IPayment : payment operations\nand validated callback result
 
-Gateway ..> ICallback : paymentCallback(orderId, ..., signature)
+' External payment integration
 Payment ..> IPGateway : payment request
-Payment ..> INotification : notification
+Gateway ..> ICallback : paymentCallback(orderId, ..., signature)
 
+' Notifications
+Payment ..> INotification : payment status notification
+
+' Data access
 Order ..> IData
 Product ..> IData
 Payment ..> IData
 
 DA --> DB : SQL
+
+note right of API
+  Receives payment callback
+  from the external gateway,
+  verifies the signature
+  and forwards the result
+  to Payment Service.
+end note
 
 @enduml
