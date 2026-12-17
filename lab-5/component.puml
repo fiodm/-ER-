@@ -10,44 +10,60 @@ package "Інтернет-магазин" {
     component "UI" as UI
     component "API / Backend" as API
 
-    package "Services" {
+    package "Business Services" {
         component "Order Service" as Order
         component "Product Service" as Product
         component "Payment Service" as Payment
+        component "Notification Service" as Notification
     }
 
     component "Data Access" as DA
-    database "PostgreSQL" as DB
+    database "PostgreSQL\nCustomer, Category,\nProduct, Order,\nOrderItem, Payment" as DB
 
     interface "IShopAPI" as IShopAPI
     interface "IOrderService" as IOrder
     interface "IProductService" as IProduct
     interface "IPaymentService" as IPayment
+    interface "IPaymentCallback" as ICallback
+    interface "INotificationService" as INotification
     interface "IDataAccess" as IData
 }
 
 cloud "External Payment Gateway" as Gateway
 interface "IPaymentGateway" as IPGateway
 
-UI --> IShopAPI
-IShopAPI -- API
+' UI -> API
+API - IShopAPI
+UI ..> IShopAPI
 
-API --> IOrder
-API --> IProduct
-API --> IPayment
+' API -> Business Services
+Order - IOrder
+Product - IProduct
+Payment - IPayment
 
-IOrder -- Order
-IProduct -- Product
-IPayment -- Payment
+API ..> IOrder
+API ..> IProduct
+API ..> IPayment
 
-Order --> IData
-Product --> IData
-Payment --> IData
+' Incoming payment callback
+API - ICallback
+Payment ..> ICallback
 
-IData -- DA
+' Payment -> External Gateway
+Gateway - IPGateway
+Payment ..> IPGateway
+
+' Payment -> Notification
+Notification - INotification
+Payment ..> INotification
+
+' Business Services -> Data Access
+DA - IData
+Order ..> IData
+Product ..> IData
+Payment ..> IData
+
+' Data Access -> Database
 DA --> DB
-
-Payment --> IPGateway
-IPGateway -- Gateway
 
 @enduml
