@@ -1,0 +1,92 @@
+
+@startuml
+title UML Component Diagram — Інтернет-магазин
+
+left to right direction
+
+skinparam componentStyle uml
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 65
+skinparam ranksep 85
+skinparam defaultTextAlignment center
+
+skinparam component {
+    BackgroundColor White
+    BorderColor #444444
+}
+
+skinparam interface {
+    BackgroundColor White
+    BorderColor #444444
+}
+
+package "Інтернет-магазин" {
+
+    component "UI" as UI
+    component "API / Backend" as API
+
+    package "Business Services" {
+        component "Order Service" as Order
+        component "Product Service" as Product
+        component "Payment Service" as Payment
+        component "Notification Service" as Notification
+    }
+
+    component "Data Access" as DA
+
+    database "PostgreSQL\n\nCustomer\nCategory\nProduct\nOrder\nOrderItem\nPayment" as DB
+
+    interface "IShopAPI" as IShopAPI
+    interface "IOrderService" as IOrder
+    interface "IProductService" as IProduct
+    interface "IPaymentService" as IPayment
+    interface "IPaymentCallback" as ICallback
+    interface "INotificationService" as INotification
+    interface "IDataAccess" as IData
+}
+
+cloud "External Payment Gateway" as Gateway
+interface "IPaymentGateway" as IPGateway
+
+' Provided interfaces
+API - IShopAPI
+API - ICallback
+Order - IOrder
+Product - IProduct
+Payment - IPayment
+Notification - INotification
+DA - IData
+Gateway - IPGateway
+
+' UI interaction
+UI ..> IShopAPI : HTTP requests
+
+' API uses business services
+API ..> IOrder : order operations
+API ..> IProduct : product operations
+API ..> IPayment : payment operations\nand validated callback result
+
+' External payment integration
+Payment ..> IPGateway : payment request
+Gateway ..> ICallback : paymentCallback(orderId, ..., signature)
+
+' Notifications
+Payment ..> INotification : payment status notification
+
+' Data access
+Order ..> IData
+Product ..> IData
+Payment ..> IData
+
+DA --> DB : SQL
+
+note right of API
+  Receives payment callback
+  from the external gateway,
+  verifies the signature
+  and forwards the result
+  to Payment Service.
+end note
+
+@enduml
