@@ -64,7 +64,7 @@ API ..> IOrder
 API ..> IProduct
 API ..> IPayment
 
-Payment ..> ICallback : callback
+Gateway ..> ICallback : paymentCallback(orderId, ..., signature)
 Payment ..> IPGateway : payment request
 Payment ..> INotification : notification
 
