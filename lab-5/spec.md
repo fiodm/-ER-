@@ -61,7 +61,7 @@ Data Access забезпечує операції читання та зміни
 - IOrderService — операції із замовленнями.
 - IProductService — операції з товарами та категоріями.
 - IPaymentService — операції ініціювання та обробки платежів.
-- IPaymentCallback — приймання callback від API / Backend компонентом Payment Service.
+- IPaymentCallback — вхідний інтерфейс API / Backend, через який Payment Gateway передає результат оплати. Після перевірки підпису API / Backend передає результат до Payment Service через IPaymentService.
 - INotificationService — передавання запитів на сповіщення.
 - IDataAccess — доступ бізнес-сервісів до даних.
 - IPaymentGateway — взаємодія Payment Service із зовнішнім платіжним сервісом.
