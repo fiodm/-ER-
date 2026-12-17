@@ -29,7 +29,7 @@
 | API / Backend → IOrderService → Order Service | Передавання операцій із замовленнями | ER: Order, OrderItem; сценарії роботи із замовленнями |
 | API / Backend → IProductService → Product Service | Передавання операцій із товарами | ER: Product, Category |
 | API / Backend → IPaymentService → Payment Service | Ініціювання та обробка платежу | UC04, Sequence Diagram |
-| Payment Gateway → API / Backend → IPaymentCallback → Payment Service | Приймання callback із результатом оплати та передавання його на обробку | Sequence Diagram: paymentCallback(orderId, ..., signature) |
+| Payment Gateway → IPaymentCallback (API / Backend) → IPaymentService (Payment Service) | API приймає callback, перевіряє підпис і передає результат на обробку | Sequence Diagram: paymentCallback(orderId, ..., signature) |
 | Payment Service → IPaymentGateway → Payment Gateway | Надсилання запиту на оплату зовнішній системі | UC04 та Sequence Diagram |
 | Payment Service → INotificationService → Notification Service | Передавання запиту на повідомлення покупця | Sequence Diagram: notifyPaymentFailed |
 | Order Service → IDataAccess → Data Access | Доступ до даних замовлень | ER: Order, OrderItem |
@@ -63,7 +63,7 @@ Payment Gateway розташований поза межею системи. В�
 
 Проблема: платіжний сервіс надсилає paymentCallback(orderId, ..., signature), але початкова діаграма не відображала окремий вхідний інтерфейс для цього повідомлення.
 
-Виправлення: до специфікації та діаграми додано IPaymentCallback. API / Backend надає цей інтерфейс, а Payment Service використовує його для отримання результату оплати. Перевірка автентичності callback має відповідати вимогам безпеки з попередньої специфікації.
+Виправлення: до специфікації та діаграми додано IPaymentCallback. Цей вхідний інтерфейс надає API / Backend. Після перевірки підпису API передає результат до Payment Service через IPaymentService.
 
 ### 5.4. Розподіл відповідальності
 
